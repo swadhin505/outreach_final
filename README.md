@@ -71,5 +71,5 @@ python tests/test_safety.py
 python tests/test_score.py
 python tests/test_outreach.py
 python tests/test_voice.py
-python eval.py --run 1          # full evaluation -> outputs/submitted/eval_report.md
+python eval.py --run 1          # evaluate your run 1 -> outputs/run_1/eval_report.md
 ```
