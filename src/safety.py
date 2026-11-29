@@ -33,10 +33,10 @@ def mask_names(text: str) -> str:
     """Mask names people give for themselves ("I'm Rahul Sharma" -> "I'm [NAME]"). Used on what the investor
     says in call transcripts, before the transcript goes to the Call Analyst. Emails/phones are masked by mask()."""
     return _SELF_INTRO.sub(lambda m: m.group(0) if m.group(2).split()[0] in _NOT_NAMES else f"{m.group(1)} [NAME]", text)
-# ponytail: catches self-introductions only, not every name; Presidio NER is the upgrade if transcripts get richer.
+# Limit: catches self-introductions only, not every name.
 
 
-# ponytail: person names are not masked on public web text (org names like "Azim Premji Foundation"
+# Person names are not masked on public web text (org names like "Azim Premji Foundation"
 # would break). Transcripts get name masking in Phase 4.
 
 
@@ -83,7 +83,7 @@ def same_org(a: str, b: str) -> bool:
     if na and nb and (f" {na} " in f" {nb} " or f" {nb} " in f" {na} "):
         return True
     return bool(acronyms(a) & acronyms(b))
-# ponytail: initials can collide ('Indian Fintech Collective' ~ 'IFC'); errs toward blocking. Phase 2 also merges by website domain.
+# Limit: initials can collide ('Indian Fintech Collective' ~ 'IFC'); errs toward blocking.
 
 
 def blocked_reason(org: str, exclusions: list[str], do_not_contact: set[str]) -> str | None:

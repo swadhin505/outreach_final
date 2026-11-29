@@ -88,7 +88,7 @@ def _csv(path, rows: list[dict]) -> None:
 
 def export(conn, run_id: int, out) -> None:
     """investors.csv: every org found (verified facts only, else 'missing'). ranked_top15.csv: the shortlist with reasons.
-    facts.csv: every fact with its source link and quote. sources.csv: every page read."""
+    facts.csv: every fact with its source link and quote."""
     import json
 
     from src.config import RULES
@@ -129,7 +129,6 @@ def export(conn, run_id: int, out) -> None:
         "SELECT i.rank, i.name, m.id AS message_id, m.kind, m.status, m.subject, m.body, m.compliance AS check_issues, "
         "m.intended_to, m.approved_by, m.approved_at, m.sent_at FROM messages m JOIN investors i ON i.id=m.investor_id "
         "WHERE i.run_id=? ORDER BY i.rank, m.kind DESC", (run_id,))])
-    _csv(out / "sources.csv", [dict(r) for r in conn.execute("SELECT * FROM sources WHERE run_id=?", (run_id,))])
 
 
 # ---------------- Weekly partner summary (optional brief item) ----------------

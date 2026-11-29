@@ -44,7 +44,7 @@ with right:
         if st.button("Refresh exports", icon=":material/sync:"):
             tracker.export(conn, run_id, out)
         with st.container(horizontal=True):
-            for f in ["investors", "ranked_top15", "facts", "outreach_plan", "email_drafts", "sources"]:
+            for f in ["investors", "ranked_top15", "facts", "outreach_plan", "email_drafts"]:
                 p = out / f"{f}.csv"
                 if p.exists():
                     st.download_button(f"{f}.csv", p.read_bytes(), file_name=p.name, mime="text/csv",

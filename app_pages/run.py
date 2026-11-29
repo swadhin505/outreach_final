@@ -39,7 +39,7 @@ running = bool(job and not job["done"])
 st.caption("1) Type who you are looking for and any organisations to exclude. 2) Click Plan searches and check the plan. "
            "3) Click Run pipeline (Fast run takes about 5 minutes). Nothing is sent from here.")
 
-default_brief = (ROOT / "inputs" / "brief.txt").read_text(encoding="utf-8").strip()
+default_brief = (ROOT / "config" / "brief.txt").read_text(encoding="utf-8").strip()
 brief = st.text_area("Sourcing brief", value=default_brief, height=110, key="brief")
 exclusions_text = st.text_area("Exclusion list (one organisation per line; acronyms and full names both match)",
                                height=100, key="exclusions")

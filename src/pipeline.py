@@ -1,5 +1,5 @@
 """Orchestration as plain code: brief -> search waves -> read pages -> verify -> store -> export.
-Run:  python -m src.pipeline --brief inputs/brief.txt --exclusions inputs/exclusions.txt"""
+Run:  python -m src.pipeline --brief config/brief.txt --exclusions config/exclusions.txt"""
 import argparse
 import json
 from collections import Counter
@@ -179,8 +179,8 @@ if __name__ == "__main__":
     import sys
     sys.stdout.reconfigure(encoding="utf-8")  # Windows console can't print ₹ otherwise
     ap = argparse.ArgumentParser()
-    ap.add_argument("--brief", default="inputs/brief.txt", help="path to a brief file, or the brief text itself")
-    ap.add_argument("--exclusions", default="inputs/exclusions.txt")
+    ap.add_argument("--brief", default="config/brief.txt", help="path to a brief file, or the brief text itself")
+    ap.add_argument("--exclusions", default="config/exclusions.txt")
     ap.add_argument("--spec", help="replay a saved brief_spec.json (edit its queries by hand if you like)")
     ap.add_argument("--fast", action="store_true", help="live-demo settings (rules.yaml fast_profile)")
     a = ap.parse_args()
