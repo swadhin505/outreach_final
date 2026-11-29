@@ -111,6 +111,7 @@ business_email_prefixes: [info, contact, contactus, enquiry, enquiries, inquiry,
 
 # ---------------- Phase 3: message, channel, email ----------------
 outreach:
+  writer_model: gpt-6.2-astra   # Email Writer only (best writing, ~15 calls a run). Blank = OPENAI_MODEL_SMART
   followup_after_days: 5      # set 0 for a live demo
   max_words: {first_email: 170, follow_up: 90}
   signature: "Investor Relations Team\nArcadia Credit Partners\nNew Delhi, India"

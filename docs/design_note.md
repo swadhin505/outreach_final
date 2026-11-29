@@ -33,7 +33,8 @@ A plain-English brief goes through five stages, each saved in SQLite and shown i
 | Role | Choice | Why |
 |---|---|---|
 | Extraction, call analysis | OpenAI `gpt-6-luna` | fastest and cheapest; extracted verbatim quotes correctly in a 4-model smoke test |
-| Planning, emails | OpenAI `gpt-6.2-sol` | better writing and judgement; only ~15–30 calls per run |
+| Planning | OpenAI `gpt-6.2-sol` | better judgement for search plans; ~3 calls per run |
+| Emails | OpenAI `gpt-6.2-astra` | most natural writing; only 15 calls per run (~$0.33), set in `rules.yaml` |
 | Voice LLM | `gpt-5.6-sol` on Vapi | best tier Vapi supports; Terra sounded weak in practice calls |
 | Voice stack | Vapi, Cartesia ink-2 STT, voice Naina, smart endpointing | control from code; browser calls avoid Vapi's unreliable Indian phone routing |
 | Search | Tavily (search + extract) | built for agents; free tier |

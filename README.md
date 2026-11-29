@@ -36,9 +36,10 @@ The app opens on **Start here**, which shows your next step. Then follow the num
 1. **Find investors**: type a brief and exclusions, click *Plan searches*, check the queries, click *Run pipeline*
    (*Fast run* takes about 5 minutes).
 2. **Review shortlist**: the best 15. Click one to see why it scored that, and the source link and quote for each fact.
-3. **Outreach**: type your name. For each investor you see who the email is for, Email 1 and the follow-up
-   (sent only if there is no reply after 5 days). Edit, *Approve*, then *Send*.
-4. **AI calls**: *Approve call*, then *Call*, and talk to it in the browser. The tracker updates when you hang up.
+3. **Outreach**: type your name, pick an investor. Email-first investors: check Email 1, click *Approve and send*
+   (one email, to your test address). Call-first investors: click *Approve call and go to AI calls*.
+   *Rewrite both emails with AI* gives fresh drafts.
+4. **AI calls**: the call you approved is selected. Click *Start browser call* and talk to it. The tracker updates when you hang up.
 5. **Tracker**: hot / warm / cold, next step, audit log, weekly summary, CSV downloads.
 
 ## Changing it

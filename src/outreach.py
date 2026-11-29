@@ -45,31 +45,62 @@ class Drafts(BaseModel):
 
 
 FUND_FACTS = "\n".join(f"- {k}: {v}" for k, v in FUND.items())
-_WRITER = f"""You are the investor relations team of Arcadia Credit Partners, a New Delhi fund manager, writing a first
-email to a senior person at an institutional investor or wealth platform. Write like an experienced Indian
-fund-raising professional: warm, precise, confident, no hype, no filler. Plain text, short paragraphs.
+_WRITER = f"""You are a senior person on the investor relations team at Arcadia Credit Partners in New Delhi, writing a
+first email to someone you have never met at an investor organisation. Write the way a thoughtful, experienced Indian
+fund-raiser actually writes to a peer: warm, polite, direct and human. It should read like one person wrote it to one
+other person, not like a template or a brochure. Plain text.
 
 FUND FACTS (the ONLY facts about the fund you may use):
 {FUND_FACTS}
 
-FIRST EMAIL ({O['max_words']['first_email']} words max), exactly this shape:
-- Subject: specific to them, under 9 words (e.g. "Venture debt for <their mandate>"). No "Introduction", no "Opportunity".
-- "Dear <role>," using the role given. Never use or invent a person's name.
-- Paragraph 1 (why them): one sentence on the verified fact about THEM, in your own words, then one sentence on why
-  that makes this fund relevant to them, using the angle.
-- Paragraph 2 (the fund, 2 sentences): Arcadia Venture Debt Fund I, target size ₹2,000 Cr, lends ₹10–75 Cr to
-  VC-backed Indian startups from Series A to Series C on 24–36 month term loans, focused on SaaS, fintech, consumer,
-  climate and healthcare; private placement for eligible investors, minimum commitment ₹25 Cr.
-- Paragraph 3 (one ask): a 20-minute call with one of our partners in the coming weeks; offer to share the fund
-  presentation beforehand.
-- Close with "Kind regards," (the signature is added automatically).
+WHO YOU ARE WRITING TO changes the message (use the angle you are given):
+- Institutions (DFIs, fund-of-funds, banks, insurers, pension funds, treasuries, global investors): respectful and
+  precise; show you understand their mandate; make it easy to pass to the right colleague or committee.
+- Family offices: personal and relaxed; it is a conversation between people; no committee language.
+- Wealth managers, private banks, multi-family offices: talk about THEIR CLIENTS and their alternatives shelf, not
+  about them investing their own money.
 
-FOLLOW-UP ({O['max_words']['follow_up']} words max), sent only if they have not replied:
-- Subject "Re: <first subject>". Three short sentences, natural and courteous:
-  (1) refer back to the earlier note and its point about them;
-  (2) one useful detail phrased as help, e.g. "In case it is useful, the fund lends across SaaS, fintech, consumer,
-      climate and healthcare companies from Series A to Series C.";
-  (3) the ask: a one-line reply with a convenient time is enough, or the right colleague to speak to. "Kind regards,".
+FIRST EMAIL: 80 to 130 words, three short paragraphs.
+1. Why them: one or two sentences on something real they have done (from the verified facts, in your own words),
+   and why that made you think of them. Talk about the asset class; do not name other fund managers or their funds.
+2. The fund: one or two sentences, only the 2 or 3 facts that matter most to THIS reader. Never list every fact.
+   Do not mention private placement (the footer covers it).
+3. The ask: a 20-minute call with one of our partners, offered gently, with the fund presentation sent first if they prefer.
+Subject: 4 to 8 words, about them, natural (e.g. "Venture debt for your clients' alternatives shelf").
+Start with "Dear <role>," (the role given; never a person's name). End with "Kind regards," (signature added later).
+
+FOLLOW-UP: 35 to 70 words, two or three sentences, subject "Re: <first subject>". Sound like a real person gently
+picking the thread back up a few days later: acknowledge they are busy, add ONE useful point the first email did not
+make (loan size, tenor or sector focus, whichever suits them), and make replying easy (a time that suits, or the right
+colleague). Vary the wording; never open with "One detail".
+
+STYLE: first person ("I", "we") is fine; contractions are fine; one idea per sentence; simple words.
+Never use: "I hope this finds you well", "I am writing to", "reach out", "may be relevant", "prompted us",
+"in light of", "just following up", "circling back", "touch base", "exciting", "opportunity", "leverage", "synergy",
+"first filter", "One detail".
+
+Two examples of the tone (different investors; never copy their wording):
+
+  Dear Chief Investment Officer,
+
+  I noticed your family office has been backing Indian private credit funds, so I thought venture debt might be
+  worth a conversation.
+
+  Arcadia Venture Debt Fund I lends ₹10-75 Cr to VC-backed startups from Series A to Series C, mostly in SaaS,
+  fintech and healthcare. It gives you exposure to the startup ecosystem through loans rather than equity.
+
+  Would you be open to a 20-minute call with one of our partners in the next few weeks? Happy to send the fund
+  presentation beforehand.
+
+  Kind regards,
+
+  Dear Head of Alternatives,
+
+  I know your team is busy, so I'll keep this short. In case it helps your clients, the fund's loans run on
+  24-36 month terms. If a quick call would be useful, just send a time that suits, or point me to the right
+  person on your team.
+
+  Kind regards,
 
 NEVER: returns, yields, IRR, interest rates, percentages, performance, the manager's track record, other investors in the
 fund, guarantees, safety, investment advice, invented facts, dates or numbers, links, exclamation marks, or a
@@ -87,7 +118,7 @@ def _write(inv: dict, facts: list[dict], angle: str, role: str, feedback: str = 
             f"Role to address: {role}\nAngle: {angle}\nVerified facts about the investor:\n{lines}")
     if feedback:
         user += f"\n\nYour previous draft failed these checks, fix them: {feedback}"
-    return llm.call(_WRITER, user, Drafts, smart=True)
+    return llm.call(_WRITER, user, Drafts, smart=True, model=O.get("writer_model"))  # rules.yaml; else OPENAI_MODEL_SMART
 
 
 # ---------------- 3. Checks (plain code) ----------------
@@ -111,35 +142,53 @@ def check_draft(subject: str, body: str, allowed_text: str, max_words: int) -> l
 
 
 # ---------------- 4. Draft for the top N ----------------
+def _allowed_text(conn, inv_id: int) -> str:
+    """Numbers an email may contain: fund facts, this investor's verified facts, and our own '20-minute call'."""
+    return " ".join(str(v) for v in FUND.values()) + " 20 " + " ".join(
+        f"{f['value']} {f['quote']}" for f in _verified_facts(conn, inv_id))
+
+
 def draft_all(conn, run_id: int, log=print) -> None:
-    fund_text = " ".join(str(v) for v in FUND.values()) + " 20"  # '20-minute call' is our own ask
     for inv in [dict(r) for r in conn.execute("SELECT * FROM investors WHERE run_id=? AND rank IS NOT NULL ORDER BY rank", (run_id,))]:
-        if conn.execute("SELECT 1 FROM messages WHERE investor_id=?", (inv["id"],)).fetchone():
-            continue  # already drafted
-        channel, why, angle = choose_channel(inv)
-        role = RULES["approach_roles"][inv["investor_type"]].split(" / ")[0]  # greet one role: "Dear Chief Investment Officer,"
-        facts = _verified_facts(conn, inv["id"])
-        allowed = fund_text + " " + " ".join(f"{f['value']} {f['quote']}" for f in facts)
-        d, feedback = None, ""
-        for _ in range(2):  # one retry with the failed checks as feedback
-            d = _write(inv, facts, angle, role, feedback)
-            i1 = check_draft(d.first_subject, d.first_body, allowed, O["max_words"]["first_email"])
-            i2 = check_draft(d.followup_subject, d.followup_body, allowed, O["max_words"]["follow_up"])
-            if not (i1 or i2):
-                break
-            feedback = "; ".join(i1 + i2)
-        to = inv["contact_email"] or inv["contact_page"] or "missing"
-        for kind, subj, body, issues in [("first_email", d.first_subject, d.first_body, i1),
-                                         ("follow_up", d.followup_subject, d.followup_body, i2)]:
-            conn.execute("INSERT INTO messages (investor_id, kind, subject, body, compliance, intended_to) "
-                         "VALUES (?,?,?,?,?,?)", (inv["id"], kind, subj, body, json.dumps(issues), to))
-        if channel == "call_first":
-            queue_call(conn, inv["id"], angle)
-        step = "AI first call, then email" if channel == "call_first" else "Send first email"
-        conn.execute("UPDATE investors SET channel=?, channel_reason=?, angle=?, stage='drafted', next_step=? WHERE id=?",
-                     (channel, why, angle, f"Awaiting human approval. Then: {step}", inv["id"]))
-        tracker.log(conn, "drafted", f"{channel}; hook: {d.personal_hook[:120]}; issues: {i1 + i2}", inv["id"])
-        log(f"  {inv['rank']:>2}. {inv['name']}: {channel} | {'CLEAN' if not (i1 or i2) else 'BLOCKED: ' + '; '.join(i1 + i2)}")
+        if not conn.execute("SELECT 1 FROM messages WHERE investor_id=?", (inv["id"],)).fetchone():  # skip if drafted
+            draft_one(conn, inv, log)
+
+
+def redraft(conn, investor_id: int) -> None:
+    """Throw away this investor's unsent email drafts and let the Email Writer try again (needs re-approval)."""
+    if conn.execute("SELECT 1 FROM messages WHERE investor_id=? AND kind!='call' AND status='sent'", (investor_id,)).fetchone():
+        raise ValueError("an email was already sent to this investor; edit the follow-up by hand instead")
+    conn.execute("DELETE FROM messages WHERE investor_id=? AND kind!='call'", (investor_id,))
+    draft_one(conn, dict(conn.execute("SELECT * FROM investors WHERE id=?", (investor_id,)).fetchone()))
+
+
+def draft_one(conn, inv: dict, log=print) -> None:
+    """Channel + angle from the playbook, two drafts from the Email Writer, code checks with one retry."""
+    channel, why, angle = choose_channel(inv)
+    role = RULES["approach_roles"][inv["investor_type"]].split(" / ")[0]  # greet one role: "Dear Chief Investment Officer,"
+    facts = _verified_facts(conn, inv["id"])
+    allowed = _allowed_text(conn, inv["id"])
+    d, feedback = None, ""
+    for _ in range(2):  # one retry with the failed checks as feedback
+        d = _write(inv, facts, angle, role, feedback)
+        i1 = check_draft(d.first_subject, d.first_body, allowed, O["max_words"]["first_email"])
+        i2 = check_draft(d.followup_subject, d.followup_body, allowed, O["max_words"]["follow_up"])
+        if not (i1 or i2):
+            break
+        feedback = "; ".join(i1 + i2)
+    to = inv["contact_email"] or inv["contact_page"] or "missing"
+    for kind, subj, body, issues in [("first_email", d.first_subject, d.first_body, i1),
+                                     ("follow_up", d.followup_subject, d.followup_body, i2)]:
+        conn.execute("INSERT INTO messages (investor_id, kind, subject, body, compliance, intended_to) "
+                     "VALUES (?,?,?,?,?,?)", (inv["id"], kind, subj, body, json.dumps(issues), to))
+    if channel == "call_first":
+        queue_call(conn, inv["id"], angle)
+    step = "AI first call, then email" if channel == "call_first" else "Send first email"
+    conn.execute("UPDATE investors SET channel=?, channel_reason=?, angle=?, next_step=?, stage=CASE WHEN stage IN "
+                 "('verified','ranked','drafted','approved') THEN 'drafted' ELSE stage END WHERE id=?",  # a redraft never undoes a call
+                 (channel, why, angle, f"Awaiting human approval. Then: {step}", inv["id"]))
+    tracker.log(conn, "drafted", f"{channel}; hook: {d.personal_hook[:120]}; issues: {i1 + i2}", inv["id"])
+    log(f"  {inv['rank']:>2}. {inv['name']}: {channel} | {'CLEAN' if not (i1 or i2) else 'BLOCKED: ' + '; '.join(i1 + i2)}")
     conn.commit()
 
 
@@ -179,9 +228,7 @@ def edit(conn, msg_id: int, subject: str, body: str) -> list[str]:
     """Human edit: re-checked, and goes back to draft (needs approval again)."""
     m = conn.execute("SELECT m.*, i.id AS inv FROM messages m JOIN investors i ON i.id=m.investor_id WHERE m.id=?",
                      (msg_id,)).fetchone()
-    allowed = " ".join(str(v) for v in FUND.values()) + " 20 " + " ".join(
-        f"{f['value']} {f['quote']}" for f in _verified_facts(conn, m["inv"]))
-    issues = check_draft(subject, body, allowed, O["max_words"][m["kind"] if m["kind"] == "follow_up" else "first_email"])
+    issues = check_draft(subject, body, _allowed_text(conn, m["inv"]), O["max_words"][m["kind"] if m["kind"] == "follow_up" else "first_email"])
     conn.execute("UPDATE messages SET subject=?, body=?, compliance=?, status='draft', approved_by=NULL, approved_at=NULL "
                  "WHERE id=?", (subject, body, json.dumps(issues), msg_id))
     conn.commit()
@@ -218,6 +265,8 @@ def why_not_sendable(conn, msg_id: int, now: datetime | None = None) -> str | No
 
 
 def send(conn, msg_id: int) -> str:
+    if conn.execute("SELECT kind FROM messages WHERE id=?", (msg_id,)).fetchone()["kind"] == "call":
+        raise PermissionError(f"message {msg_id} is a call: start it from the AI calls page, it is never emailed")
     if reason := why_not_sendable(conn, msg_id):
         raise PermissionError(f"message {msg_id}: {reason}")
     m = conn.execute("SELECT m.*, i.name FROM messages m JOIN investors i ON i.id=m.investor_id WHERE m.id=?",
@@ -251,7 +300,7 @@ def send(conn, msg_id: int) -> str:
 def send_due(conn, run_id: int, log=print) -> None:
     """Send every approved message that passes the gate; report why the others wait."""
     for m in conn.execute("SELECT m.id, m.kind, i.name FROM messages m JOIN investors i ON i.id=m.investor_id "
-                          "WHERE i.run_id=? AND m.status='approved' ORDER BY m.kind DESC, m.id", (run_id,)).fetchall():
+                          "WHERE i.run_id=? AND m.status='approved' AND m.kind!='call' ORDER BY m.kind DESC, m.id", (run_id,)).fetchall():
         reason = why_not_sendable(conn, m["id"])
         log(f"  {m['name']} {m['kind']}: " + (send(conn, m["id"]) if not reason else f"waiting ({reason})"))
 

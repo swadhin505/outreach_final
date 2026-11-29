@@ -13,11 +13,11 @@ _client = None
 _lock = threading.Lock()  # calls run in parallel threads
 
 
-def call(system: str, user: str, schema: type[BaseModel], smart: bool = False) -> BaseModel:
+def call(system: str, user: str, schema: type[BaseModel], smart: bool = False, model: str | None = None) -> BaseModel:
     """One structured LLM call. `user` (anything from outside: web pages, transcripts) is PII-masked first."""
     global _client
     _client = _client or OpenAI()
-    model = os.environ["OPENAI_MODEL_SMART" if smart else "OPENAI_MODEL_FAST"]
+    model = model or os.environ["OPENAI_MODEL_SMART" if smart else "OPENAI_MODEL_FAST"]
     resp = _client.responses.parse(
         model=model,
         input=[{"role": "system", "content": system}, {"role": "user", "content": mask(user)}],

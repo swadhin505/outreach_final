@@ -79,6 +79,20 @@ def test_excluded_org_is_blocked_even_if_approved():
     assert "exclusion" in outreach.why_not_sendable(conn, 1)
 
 
+def test_approved_call_is_never_emailed():
+    conn = _setup()
+    call_id = outreach.queue_call(conn, 1, "angle")
+    outreach.approve(conn, call_id, "me")
+    outreach.approve(conn, 1, "me")
+    try:
+        outreach.send(conn, call_id)
+        raise AssertionError("a call was sent as an email")
+    except PermissionError:
+        pass
+    outreach.send_due(conn, 1, log=lambda _: None)  # bulk send: email 1 goes, the call stays approved
+    assert _status(conn, 1) == "sent" and _status(conn, call_id) == "approved"
+
+
 def test_draft_checks():
     allowed = "₹25 Cr minimum ₹10–75 Cr 24–36 month 20 committed INR 50 crore"
     assert outreach.check_draft("Hi", "Dear CIO, ₹25 Cr minimum, 24-36 month loans. A 20-minute call?", allowed, 160) == []
