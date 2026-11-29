@@ -61,7 +61,7 @@ config/              fund facts, rules, default brief and exclusion list
 tests/               offline tests
 eval.py              evaluation report
 docs/                diagrams, design note, test report
-outputs/             results of the submitted run and practice-call transcripts
+outputs/submitted/   results of the submitted run and practice-call transcripts (new runs go to outputs/run_N)
 ```
 
 ## Tests
@@ -71,5 +71,5 @@ python tests/test_safety.py
 python tests/test_score.py
 python tests/test_outreach.py
 python tests/test_voice.py
-python eval.py --run 1          # full evaluation -> outputs/run_1/eval_report.md
+python eval.py --run 1          # full evaluation -> outputs/submitted/eval_report.md
 ```

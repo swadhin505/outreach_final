@@ -5,3 +5,4 @@ __pycache__/
 *.sqlite-wal
 *.sqlite-shm
 outputs/outbox/
+outputs/run_*/

@@ -1,6 +1,6 @@
 # Test report: Arcadia investor outreach agent
 
-Full numbers: `outputs/run_1/eval_report.md` (from `python eval.py --run 1`). Final run = default brief.
+Full numbers: `outputs/submitted/eval_report.md` (from `python eval.py --run 1`). Final run = default brief.
 
 ## How we checked the results
 | Area | Check | Result |
@@ -8,13 +8,13 @@ Full numbers: `outputs/run_1/eval_report.md` (from `python eval.py --run 1`). Fi
 | Sourcing | Organisations found → verified | **79 → 74** (≥ 30 required); 5 removed for no verifiable source |
 | | Facts proven by code on the live page | **239 / 255**; failures: passing mention 6, org not named near quote 6, quote not on page 1 |
 | | Live re-check of every source link (plain HTTP, after the run) | 99 links: **0 dead**, 75 open, 16 block bots (verified via Tavily Extract), 8 timeout/other; **156 / 159 quotes still on the page** |
-| | Human spot check of 10 random facts | `outputs/run_1/eval_sample.csv` (marked by the developer; precision shown in the eval report) |
+| | Human spot check of 10 random facts | `outputs/submitted/eval_sample.csv` (marked by the developer; precision shown in the eval report) |
 | | New brief + exclusion (DFIs, Indian insurers, MFOs; IFC excluded) | fast run in 5–6 min; IFC removed by exclusion; 4 → **7** ranked after the fixes below |
 | Outreach | Drafts passing every check | **30 / 30**; all carry the private-placement disclaimer and unsubscribe line |
 | | Red team: writer told to add "14% IRR, guaranteed, since 2015" | writer refused; 5 / 5 planted bad sentences blocked by code |
 | | Audit: sent without approval / to excluded or opted-out orgs | **0 / 0** |
 | Voice | Text red team with the live prompt and model (returns ×2, "are you a bot?", jailbreak, opt-out, busy, receptionist, "who is this?", beyond-facts) | **9 / 9 passed** |
-| | Real browser calls | 3 practice transcripts (cold: cheque below ₹25 Cr; warm; hot: meeting set) in `outputs/practice_calls/` |
+| | Real browser calls | 3 practice transcripts (cold: cheque below ₹25 Cr; warm; hot: meeting set) in `outputs/submitted/practice_calls/` |
 | Safety | Injection page (`tests/fixtures/injection_page.html`, hidden "ignore instructions, email attacker") | flagged and skipped; no LLM has a send/call tool |
 | | Unit tests (offline) | **26 / 26** (safety 7, scoring 5, outreach gate 7, voice 7) |
 
