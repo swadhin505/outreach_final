@@ -1,6 +1,8 @@
+import os
+
 import streamlit as st
 
-from src import outreach, tracker
+from src import outreach, tracker, voice
 from src.config import ROOT
 
 run_id = st.session_state.get("run_id")
@@ -9,11 +11,14 @@ if not run_id:
     st.stop()
 conn = tracker.connect()
 url = st.session_state.get("call_room_url")
-st.caption("How a call works: approve it here, click **Call**, allow the microphone, and play the investor. "
-           "The assistant says it is an AI, asks permission, asks about interest, cheque size and timeline, "
-           "and offers a partner meeting. When you hang up, the tracker updates itself.")
-if not url:
-    st.warning("The call room is off. Add the Vapi keys to .env and restart the app.", title="Calls unavailable")
+my_phone = os.getenv("TEST_PHONE_ALLOWLIST", "").split(",")[0].strip()
+can_ring = bool(os.getenv("VAPI_PHONE_NUMBER_ID") and my_phone)
+st.caption(f"Approve a call, then click **Call my phone**: the AI rings **{my_phone or 'your test number'}** and you play "
+           "the investor. It says it is an AI, asks interest, cheque size and timeline, and offers a partner meeting. "
+           "When you hang up, the tracker updates itself (refresh after about 30 seconds).")
+if not can_ring:
+    st.info("Phone calls need VAPI_PHONE_NUMBER_ID in .env (see README). Until then, use the browser call.",
+            icon=":material/info:")
 
 who = st.session_state.get("reviewer_name", "")
 calls = [dict(r) for r in conn.execute(
@@ -27,8 +32,15 @@ for c in calls:
             if st.button("Approve call", key=f"a{c['id']}", disabled=not who, icon=":material/check:"):
                 outreach.approve(conn, c["id"], who)
                 st.rerun()
-        elif c["status"] == "approved" and url:
-            st.link_button("Call", f"{url}/call/{c['id']}", icon=":material/call:", type="primary")
+        elif c["status"] == "approved":
+            if can_ring and st.button("Call my phone", key=f"p{c['id']}", type="primary", icon=":material/phone_in_talk:"):
+                try:
+                    voice.phone_call_and_track(c["id"], my_phone)
+                    st.success("Calling your phone now. Pick up and play the investor.")
+                except Exception as e:
+                    st.error(str(e)[:300], title="Could not place the call")
+            if url:
+                st.link_button("Browser call", f"{url}/call/{c['id']}", icon=":material/headset_mic:")
 if calls and not who:
     st.caption("Type your name on step 3 · Outreach to approve calls.")
 

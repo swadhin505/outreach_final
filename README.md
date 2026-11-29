@@ -26,6 +26,8 @@ streamlit run app.py
 ```
 
 Emails and calls only ever go to the addresses in `TEST_EMAIL_ALLOWLIST` / `TEST_PHONE_ALLOWLIST`.
+For real phone calls to your own phone, import a Twilio number into Vapi and put its id in `VAPI_PHONE_NUMBER_ID`;
+otherwise calls run in the browser.
 
 ## Using it
 

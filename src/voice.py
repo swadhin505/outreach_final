@@ -273,6 +273,27 @@ def start_phone_call(conn, msg_id: int, number: str) -> str:
     return call["id"]
 
 
+def phone_call_and_track(msg_id: int, number: str) -> str:
+    """Ring the (allowlisted) phone now; a background thread waits for the hang-up, then analyses the call
+    and updates the tracker exactly like a browser call."""
+    import threading
+    conn = tracker.connect()
+    inv_id = conn.execute("SELECT investor_id FROM messages WHERE id=?", (msg_id,)).fetchone()[0]
+    call_id = start_phone_call(conn, msg_id, number)
+    tracker.log(conn, "phone_call_started", f"message {msg_id}, call {call_id}", inv_id)
+
+    def wait_and_analyse():
+        c = tracker.connect()  # own connection: this runs on another thread
+        try:
+            fetch_call(call_id, wait_seconds=900)
+            analyse_call(c, call_id, inv_id, msg_id)
+        except Exception as e:
+            tracker.log(c, "phone_call_error", str(e)[:200], inv_id)
+
+    threading.Thread(target=wait_and_analyse, daemon=True).start()
+    return call_id
+
+
 # ---------------- 5. Call room: tiny local web server for browser calls ----------------
 _PAGE = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arcadia call room</title><style>
