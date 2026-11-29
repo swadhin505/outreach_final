@@ -1,0 +1,38 @@
+Investor: Nuvama Wealth
+Call id: 01a222f9-2271-7004-b707-ce135ab22d7d
+Started: 2026-11-28T16:24:42.748Z  Ended: 2026-11-28T16:26:19.885Z  Reason: customer-ended-call
+Recording: https://94bdb67bb98da30b06bdd917725c037d.r2.cloudflarestorage.com/hipaa-recordings/01a222f9-2271-7004-b707-ce135ab22d7d-1795883182456-cfc1cc5d-5a83-4e11-adcb-2068fb81459a-mono.mp3
+
+--- Transcript ---
+AI: Hello. This is an AI assistant calling on behalf of Arcadia Credit Partners, a fund manager in New Delhi. About our venture debt fund. In it alright if I take 3 or 4 minutes of your time?
+Investor: Okay.
+AI: Thank you. Arcadia Venture Debt Fund I is a venture debt product for eligible clients alternatives allocation offered by private placement Do you look at venture debt or private credit for your clients?
+Investor: Yes. I am in this
+AI: Good to know. What is your typical commitment size for such investments?
+Investor: around 1 to 2 CR
+AI: Thank you. The minimum commitment for this fund is 25 crore rupees. Is your usual timeline for making new commitments?
+Investor: No timeline.
+AI: Understood. Would you be Understood.
+
+--- Analysis ---
+{
+  "agreed_to_continue": true,
+  "interest": "cold",
+  "cheque_size": "around 1 to 2 CR",
+  "timeline": "No timeline",
+  "meeting_agreed": false,
+  "meeting_time": "",
+  "opted_out": false,
+  "questions_for_partner": [],
+  "summary": "The investor said they look at venture debt or private credit for their clients. They stated a typical commitment size of around 1 to 2 CR and said they have no timeline for new commitments. No meeting was agreed, and their typical commitment is below the fund's 25 crore minimum.",
+  "next_step": "No meeting agreed; assess fit given the stated commitment size is below the fund minimum."
+}
+
+--- Tracker update ---
+{
+  "interest": "cold",
+  "stage": "called",
+  "next_step": "No meeting agreed; assess fit given the stated commitment size is below the fund minimum.",
+  "summary": "The investor said they look at venture debt or private credit for their clients. They stated a typical commitment size of around 1 to 2 CR and said they have no timeline for new commitments. No meeting was agreed, and their typical commitment is below the fund's 25 crore minimum. Cheque: around 1 to 2 CR. Timeline: No timeline.",
+  "issues": []
+}

@@ -1,0 +1,9 @@
+openai>=1.60
+pydantic>=2.7
+pyyaml>=6.0
+python-dotenv>=1.0
+tavily-python>=0.5
+httpx>=0.27
+trafilatura>=1.12
+rapidfuzz>=3.9
+streamlit>=1.57

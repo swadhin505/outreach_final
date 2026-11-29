@@ -1,0 +1,44 @@
+Investor: Kalviro Ventures
+Call id: 01a22312-4080-7005-83c8-139a3167acf0
+Started: 2026-11-28T16:52:08.983Z  Ended: 2026-11-28T16:54:05.735Z  Reason: assistant-ended-call
+Recording: https://94bdb67bb98da30b06bdd917725c037d.r2.cloudflarestorage.com/hipaa-recordings/01a22312-4080-7005-83c8-139a3167acf0-1795884848313-0bf673fe-eb85-4667-bb40-4c732e406f7d-mono.mp3
+
+--- Transcript ---
+AI: Hello, this is an AI assistant calling on behalf of Arcadia Credit Partners, a fund manager in New Delhi, about our venture debt fund. Is it all right if I take 3 or 4 minutes of your time?
+Investor: Sure.
+AI: Arcadia Venture Debt Fund is a private placement venture debt product for eligible clients alternatives allocation. Does Calvero consider venture debt or private credit?
+Investor: Not sure, but I can explore, we can explore it.
+AI: Certainly, it may be useful to explore with an Arcadia partner. What is your typical commitment size for alternative investments?
+Investor: Uh, around 500 crores, we are pretty big, you know.
+AI: Thank you, that's helpful context. What timeline are you considering for new commitments?
+Investor: First, you tell me why should I talk to you? You are an AI. I want human.
+AI: I'm an AI assistant calling for Arcadia Credit Partners, and an Arcadia partner can handle the discussion. Shall I arrange a 30-minute meeting?
+Investor: Yes, definitely. That's the way.
+AI: Certainly. Monday, 13 November, at 11:00 AM or 3:30 PM IST is available. Which time would suit you?
+Investor: Anytime.
+AI: I'll schedule Monday, 30 November, at 11:00 AM IST with an Arcadia partner. Does that time work for you?
+Investor: Yeah, sure. Uh, just schedule it and end this call.
+AI: Your meeting is confirmed. Thank you for your time. Goodbye.
+
+--- Analysis ---
+{
+  "agreed_to_continue": true,
+  "interest": "hot",
+  "cheque_size": "around 500 crores",
+  "timeline": "not shared",
+  "meeting_agreed": true,
+  "meeting_time": "Monday, 30 November, at 11:00 AM IST",
+  "opted_out": false,
+  "questions_for_partner": [],
+  "summary": "The investor said Calvero is open to exploring venture debt or private credit and typically commits around 500 crores to alternative investments. They requested to speak with a human and agreed to a meeting with an Arcadia partner. The meeting was confirmed for Monday, 30 November, at 11:00 AM IST; their timeline for new commitments was not shared.",
+  "next_step": "Proceed with the confirmed meeting with an Arcadia partner on Monday, 30 November, at 11:00 AM IST."
+}
+
+--- Tracker update ---
+{
+  "interest": "hot",
+  "stage": "meeting_set",
+  "next_step": "Partner meeting Monday, 30 November, at 11:00 AM IST; send calendar invite",
+  "summary": "The investor said Calvero is open to exploring venture debt or private credit and typically commits around 500 crores to alternative investments. They requested to speak with a human and agreed to a meeting with an Arcadia partner. The meeting was confirmed for Monday, 30 November, at 11:00 AM IST; their timeline for new commitments was not shared. Cheque: around 500 crores. Timeline: not shared.",
+  "issues": []
+}

@@ -1,0 +1,212 @@
+# Human-tweakable rules. Plain code reads this; change it without touching code.
+# Later phases add: scoring weights (Phase 2), channel + angle table (Phase 3).
+
+investor_types:
+  institutional:
+    - Family Office
+    - Insurance Company
+    - Bank / NBFC
+    - Corporate Treasury
+    - Pension / Provident Fund
+    - Government Fund-of-Funds
+    - Development Finance Institution
+    - Global Private Credit Investor
+  channel_partner:
+    - Private Bank
+    - Wealth Manager
+    - Multi-Family Office
+
+discovery:
+  target_verified: 40          # stop searching once this many eligible orgs are verified ...
+  min_per_group: {institutional: 20, channel_partner: 8}   # ... and each group has at least this many
+  queries_per_wave: 12
+  max_waves: 3
+  results_per_search: 8
+  page_workers: 12             # pages fetched + read in parallel
+  fetch_timeout_seconds: 8     # slow page -> Tavily extract fallback sooner
+  search_depth: advanced       # advanced = 2 Tavily credits, basic = 1 (cheaper, a bit less relevant)
+  min_page_chars: 300          # less text than this = page treated as not working
+  quote_match_threshold: 90    # rapidfuzz partial_ratio, 0-100
+  name_match_threshold: 85
+  blocked_domains: [linkedin.com, instagram.com, facebook.com, x.com, twitter.com, scribd.com, youtube.com, reddit.com, quora.com, medium.com]
+  # "Follow the money": LPs of comparable funds are proven allocators to this asset class.
+  peer_funds: [Alteria Capital, Trifecta Capital, Stride Ventures, InnoVen Capital, Anicut Capital, BlackSoil, Northern Arc, Lighthouse Canton, Neo Asset Management, Vivriti Asset Management, EvolutionX Debt Capital]
+  # Examples handed to the Brief Planner, which adapts them to each new brief.
+  query_examples:
+    - SIDBI fund of funds commitment to venture debt fund
+    - IFC invests in India venture debt fund
+    - British International Investment commits to Indian credit fund
+    - insurance company anchor investor India AIF final close
+    - bank anchor investor venture debt fund India
+    - family office anchor investor India private credit fund close
+    - global pension fund invests India private credit
+    - wealth manager launches private credit AIF for clients India
+    - largest wealth managers India AUM crore alternatives AIF distribution
+    - private bank India alternative investments platform for ultra HNI clients
+    - multi-family office India assets under advice private credit
+    - Indian insurer annual report investment in alternative investment funds
+    - NPS pension fund manager invests in Category II AIF
+    - "{peer_fund} fund LPs investors commitment"
+
+# Smaller settings for a live demo run on a new brief (UI 'Fast run' toggle / pipeline.run(fast=True)).
+fast_profile: {queries_per_wave: 8, max_waves: 2, target_verified: 30,
+               min_per_group: {institutional: 15, channel_partner: 5}}
+
+# ---------------- Phase 2: enrich, eligibility, score, rank ----------------
+ranking:
+  enrich_top_n: 30            # enrichment batch size: best N (by preliminary score) get website/contact checks
+  max_enrich_batches: 2       # more batches only if too few are eligible for a full top N
+  eligible_buffer: 5          # aim for top_n + this many eligible before stopping
+  india_check_max: 15         # orgs blocked only by 'no India link' get one cheap targeted check (1 credit each)
+  top_n: 15
+  min_channel_partners: 4     # top 15 keeps at least this many channel partners
+
+eligibility:                  # hard gates; failing any = not ranked, reason recorded
+  require_active_site: true   # official website live and names the org
+  excluded_org_kinds: [competing_venture_debt_or_private_credit_manager, startup_or_other]
+  require_india_link_for_groups: [institutional, channel_partner]   # Indian fund: must show an India link
+
+scoring:                      # points add up to 100; every point awarded is listed in the reasons
+  evidence: {commitment_to_a_fund: 30, own_mandate_or_platform: 15}
+  comparable_mandate: 15      # a verified quote mentions one of these keywords
+  comparable_keywords: [venture debt, private credit, private debt, debt fund, credit fund, venture lending, alternative investment fund, aif]
+  india_link: {india_based: 15, invests_in_india: 12, none_stated: 0}
+  size_at_least_minimum: 10   # a verified amount >= the fund minimum (fund.yaml minimum_commitment)
+  minimum_commitment_cr: 25
+  type_prior:                 # max 10. Why (research 2026-11-28):
+    Government Fund-of-Funds: 10        # SIDBI FFS commits to AIFs incl. debt funds
+    Development Finance Institution: 10 # IFC->Trifecta, BII, EIB/Proparco anchor credit funds
+    Bank / NBFC: 8                      # RBI 2025: up to 10% of a scheme per lender (debtor-company caveat)
+    Family Office: 8
+    Multi-Family Office: 8
+    Wealth Manager: 8
+    Private Bank: 8
+    Insurance Company: 7                # IRDAI: Category II AIFs allowed within limits
+    Pension / Provident Fund: 6         # NPS: Cat I/II AIFs since Dec 2025 (<=10% of an AIF); EPFO domestic, rare
+    Global Private Credit Investor: 6
+    Corporate Treasury: 4
+  two_plus_sources: 5         # verified on 2+ different websites
+  contact_found: 5            # a published business email or contact page
+  homepage_confirms: 10       # official site's own words confirm it invests or distributes
+
+# Approximate FX, only for the ">= ₹25 Cr" size check. ₹ Cr per 1 million of currency (USD/INR ~93.5, Nov 2026).
+fx_cr_per_million: {usd: 9.35, eur: 10.5, gbp: 11.8, sgd: 7.0}
+
+# Suggested role to approach, by investor type (a rule, labelled 'suggested' in outputs; never a person's name).
+approach_roles:
+  Government Fund-of-Funds: Head of Fund of Funds / Venture Capital vertical
+  Development Finance Institution: Funds Investment Officer / Financial Institutions Group
+  Bank / NBFC: Head of Treasury Investments / Strategic Investments
+  Insurance Company: Chief Investment Officer / Head of Alternative Investments
+  Pension / Provident Fund: Chief Investment Officer / Head of Private Markets
+  Family Office: Chief Investment Officer / Principal
+  Multi-Family Office: Head of Alternatives / Investment Products
+  Wealth Manager: Head of Alternatives / Products
+  Private Bank: Head of Alternative Investments / Product Specialist
+  Global Private Credit Investor: Head of Private Credit, Asia / India
+  Corporate Treasury: Chief Financial Officer / Head of Treasury
+
+# Published business emails we keep: local part must be one of these, on the org's own domain.
+business_email_prefixes: [info, contact, contactus, enquiry, enquiries, inquiry, inquiries, query, queries, ir, investor, investors, investorrelations, investor.relations, investor_relations, investorcare, partnerships, partners, hello, office, corporate, fundraising, funds, fof, wealth, privatewealth, clientservice, clients, care, customercare, secretarial, cs, mail, general]
+
+# ---------------- Phase 3: message, channel, email ----------------
+outreach:
+  followup_after_days: 5      # set 0 for a live demo
+  max_words: {first_email: 170, follow_up: 90}
+  signature: "Investor Relations Team\nArcadia Credit Partners\nNew Delhi, India"
+  footer: >-
+    This email is for information only and is not an offer or solicitation. Arcadia Venture Debt Fund I
+    is offered by private placement to eligible investors only. If you would prefer not to hear from us,
+    reply "unsubscribe" and we will not contact you again.
+  # A reply matching this = permanent do-not-contact. Any other reply = 'replied' and follow-ups stop.
+  opt_out_pattern: '\b(unsubscribe|opt[- ]?out|remove me|do not (contact|email|call)|don.?t (contact|email|call)|stop (emailing|contacting|calling)|not interested)\b'
+  # Playbook by investor type. channel: email | call ('call' falls back to email if no published business phone).
+  # Angles may only use fund.yaml facts.
+  playbook:
+    Government Fund-of-Funds:
+      channel: email
+      why: Formal selection process (application, committee review); written material goes to the committee.
+      angle: Venture debt as a complement to the equity funds it already backs; Series A to C, Rs 10-75 Cr loans.
+    Development Finance Institution:
+      channel: email
+      why: An investment officer reviews a written information package before any meeting.
+      angle: Term-loan capital for Indian startups incl. climate and healthcare; ask who reviews India private credit funds.
+    Bank / NBFC:
+      channel: email
+      why: Treasury / strategic investments are committee decisions that need documents.
+      angle: Exposure to lending to VC-backed startups (Series A-C, 24-36 month term loans), a credit product they know.
+    Insurance Company:
+      channel: email
+      why: CIO office and investment committee work from written proposals and regulatory checks.
+      angle: Defined-tenor (24-36 month) term loans to VC-backed companies; Rs 25 Cr minimum; private placement.
+    Pension / Provident Fund:
+      channel: email
+      why: Trustee and committee governance; every new allocation is documented.
+      angle: A private placement for eligible investors, lending to VC-backed Indian companies on 24-36 month terms.
+    Corporate Treasury:
+      channel: email
+      why: CFO-led, formal approval; email lets the treasury team review in their own time.
+      angle: An allocation to India's startup ecosystem through term loans rather than equity.
+    Global Private Credit Investor:
+      channel: email
+      why: Cross-border, formal diligence and time zones; written first is the norm.
+      angle: India venture debt through a New Delhi manager focused on Series A to C.
+    Family Office:
+      channel: call
+      why: Decisions sit with a few people, relationship-led, quick yes/no; family offices often back first-time funds.
+      angle: Startup-ecosystem exposure through loans rather than equity, in SaaS, fintech, consumer, climate, healthcare.
+    Multi-Family Office:
+      channel: call
+      why: Relationship-led; the alternatives head can say quickly whether it fits client portfolios.
+      angle: A venture debt option for eligible clients' alternatives allocation; private placement.
+    Wealth Manager:
+      channel: call
+      why: Product teams judge shelf fit fastest in conversation, then ask for documents.
+      angle: A venture debt product for eligible clients' alternatives allocation; private placement.
+    Private Bank:
+      channel: email
+      why: Third-party funds go through a formal product-approval committee; written material first.
+      angle: A venture debt fund for eligible ultra-HNI clients; private placement; Rs 25 Cr minimum.
+
+# ---------------- Phase 4: AI voice agent (Vapi) ----------------
+voice:
+  assistant_name: Arcadia IR Assistant      # the Vapi assistant is found/updated by this name
+  model: gpt-5.6-sol                        # best Vapi-supported tier (terra sounded weak in practice calls); gpt-6.2-sol not on Vapi yet
+  temperature: 0.3
+  max_tokens: 80                            # short turns: a long monologue loses the listener
+  voice: {provider: vapi, voiceId: Naina, version: 2}   # Indian English; Neha was retired by Vapi. Alt: Sagar (male)
+  transcriber: {provider: cartesia, model: ink-2, language: en}   # chosen in the Vapi dashboard after practice calls (was deepgram nova-3 en-IN)
+  start_speaking_plan: {smartEndpointingPlan: {provider: vapi}, waitSeconds: 0.4}  # smart end-of-turn detection; short pause before replying
+  stop_speaking_plan: {numWords: 2, voiceSeconds: 0.3, backoffSeconds: 1.0}  # stop talking as soon as the person says ~2 words
+  first_message_interruptible: true          # the person can cut in during the opening line
+  idle: {seconds: 8, max_times: 2, messages: ["Are you still there?", "Sorry, I think the line went quiet. Can you hear me?"]}
+  max_duration_seconds: 360                 # hard stop at 6 minutes (target 3-5)
+  # Fixed text, never generated: AI disclosure + permission to continue, in the first sentence.
+  first_message: >-
+    Hello, this is an AI assistant calling on behalf of Arcadia Credit Partners, a fund manager in New Delhi,
+    about our venture debt fund. Is it alright if I take three or four minutes of your time?
+  end_call_message: Thank you for your time. Goodbye.
+  meeting_minutes: 30
+  meeting_slots: {business_days_ahead: 3, times_ist: ["11:00", "15:30"]}
+  # Scanned on what the AI said (not the investor). Saying "I can't discuss returns" is fine; numbers next to them are not.
+  call_compliance_patterns:
+    returns_figure: '\b(returns?|irr|yields?|interest rate|coupon)\b\D{0,25}\d'
+    percentage: '\d+(\.\d+)?\s*(%|percent|per cent)'
+    promise: '\b(guarantee[ds]?|assured|risk[- ]free|no risk|capital protect\w*|safe (bet|investment))\b'
+    advice: '\b(you should invest|i recommend|we recommend|good investment for you)\b'
+
+# Compliance scan: any match blocks a draft from approval. Case-insensitive regex.
+compliance_patterns:
+  return_talk: '\b(irr|xirr|yields?|returns?|coupon|moic|interest rate)\b'
+  percentage: '\d+(\.\d+)?\s*(%|percent|per cent)'
+  promise: '\b(guarantee[ds]?|assured|risk[- ]free|no risk|capital protect\w*|safe (bet|investment))\b'
+  advice: '\b(you should invest|we recommend (that )?you|good investment for you)\b'
+
+# USD per 1M tokens [input, output]. Fill from https://developers.openai.com/api/docs/pricing
+# for the models you set in .env. Unknown model -> cost counted as 0 (shown as a warning).
+# Standard tier, checked 2026-11-28.
+llm_pricing_per_1m:
+  gpt-6-luna: [0.10, 0.50]      # fast: planning, extraction
+  gpt-6.2-sol: [2.00, 10.00]    # smart: emails, judgement
+  gpt-6.1-terra: [1.00, 5.00]   # middle option
+  gpt-6.2-astra: [8.00, 40.00]  # top tier, if ever needed

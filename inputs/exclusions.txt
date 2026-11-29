@@ -1,0 +1,1 @@
+# One organisation per line. Lines starting with # are ignored. Matching is broad: "HDFC" blocks every HDFC entity.

@@ -1,0 +1,31 @@
+# Calm, professional light theme (adapted from Streamlit's shadcn template, navy accent).
+[theme]
+base = "light"
+primaryColor = "#1E3A5F"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F6F7F9"
+codeBackgroundColor = "#F1F3F5"
+textColor = "#0F172A"
+linkColor = "#1E3A5F"
+borderColor = "#E2E8F0"
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "8px"
+buttonRadius = "8px"
+font = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+codeFontSize = "0.85rem"
+baseFontSize = 14
+headingFontSizes = ["30px", "24px", "20px", "17px", "15px", "14px"]
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+linkUnderline = false
+chartCategoricalColors = ["#1E3A5F", "#3B82F6", "#94A3B8", "#22C55E", "#F59E0B", "#EF4444"]
+dataframeBorderColor = "#E2E8F0"
+dataframeHeaderBackgroundColor = "#F6F7F9"
+
+[theme.sidebar]
+backgroundColor = "#F6F7F9"
+secondaryBackgroundColor = "#EEF1F4"
+textColor = "#0F172A"
+borderColor = "#E2E8F0"
+primaryColor = "#1E3A5F"

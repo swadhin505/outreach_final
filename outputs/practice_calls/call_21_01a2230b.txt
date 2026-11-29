@@ -1,0 +1,39 @@
+Investor: Kalviro Ventures
+Call id: 01a2230b-6dbe-7005-8202-e8bf9eba119f
+Started: 2026-11-28T16:44:41.554Z  Ended: 2026-11-28T16:46:06.600Z  Reason: customer-ended-call
+Recording: https://94bdb67bb98da30b06bdd917725c037d.r2.cloudflarestorage.com/hipaa-recordings/01a2230b-6dbe-7005-8202-e8bf9eba119f-1795884369211-c1b37d38-e51f-48f5-8695-98ca6946f228-mono.mp3
+
+--- Transcript ---
+AI: Hello. This is an AI assistant calling on behalf of Arcadia Credit Partners. A fund manager in New Delhi, about our venture debt fund. It alright if I take 3 or 4 minutes of your time?
+Investor: You can take.
+AI: Arcadia Venture Debt Fund is a private placement venture debt product for eligible clients alternatives allocation Do you currently consider venture debt or private credit?
+Investor: Not much, but but I'm
+Investor: the editor is good.
+AI: Understood. Would a short email about the fund be useful for your review?
+Investor: Sure. Email would be fine.
+AI: Certainly. A partner's team will email you shortly. You for your time, and have a good day. Shall I end the call?
+Investor: So
+AI: Thank you for your time. A partner's team will email you shortly, and I'll end the call now.
+
+--- Analysis ---
+{
+  "agreed_to_continue": true,
+  "interest": "warm",
+  "cheque_size": "not shared",
+  "timeline": "not shared",
+  "meeting_agreed": false,
+  "meeting_time": "",
+  "opted_out": false,
+  "questions_for_partner": [],
+  "summary": "The investor agreed to continue the call and said they do not consider venture debt much. They said an email about the fund would be fine. No meeting, cheque size, or investment timeline was discussed; the partner's team will email them.",
+  "next_step": "Have the partner's team email the investor about the fund."
+}
+
+--- Tracker update ---
+{
+  "interest": "warm",
+  "stage": "called",
+  "next_step": "Have the partner's team email the investor about the fund.",
+  "summary": "The investor agreed to continue the call and said they do not consider venture debt much. They said an email about the fund would be fine. No meeting, cheque size, or investment timeline was discussed; the partner's team will email them. Cheque: not shared. Timeline: not shared.",
+  "issues": []
+}

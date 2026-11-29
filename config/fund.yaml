@@ -1,0 +1,11 @@
+# The ONLY facts about the fund that emails and calls may use.
+# Edit here; the email writer and voice agent prompts are generated from this file.
+name: Arcadia Venture Debt Fund I
+manager: Arcadia Credit Partners, New Delhi
+target_size: ₹2,000 Cr
+minimum_commitment: ₹25 Cr
+strategy: Lends to VC-backed Indian startups from Series A to Series C
+loan_size: ₹10–75 Cr per company, 24–36 month term loans
+focus_sectors: [SaaS, fintech, consumer, climate, healthcare]
+offering: Private placement to eligible investors only
+returns: Not shared. Never state, estimate or promise returns; hand any returns or advice question to a partner.
