@@ -6,7 +6,11 @@ AI first call. **A person approves every contact.**
 
 > **The one idea:** LLMs read and write. Plain code decides and enforces. A human approves.
 
+## Architecture
+
 ![How the system is built](docs/architecture.png)
+
+## How it works
 
 ![What happens when you run a brief](docs/how_it_works.png)
 
