@@ -1,4 +1,4 @@
-"""Phase 3: message + channel (plain-code playbook), Email Writer (LLM), checks, approval queue, send gate, replies.
+"""Message + channel (plain-code playbook), Email Writer (LLM), checks, approval queue, send gate, replies.
 CLI:
   python -m src.outreach draft --run 1        # channel + angle + 2 drafts for each of the top 15
   python -m src.outreach queue --run 1        # what is waiting for a human

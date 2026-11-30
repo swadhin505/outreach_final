@@ -1,5 +1,4 @@
 # Human-tweakable rules. Plain code reads this; change it without touching code.
-# Later phases add: scoring weights (Phase 2), channel + angle table (Phase 3).
 
 investor_types:
   institutional:
@@ -52,7 +51,7 @@ discovery:
 fast_profile: {queries_per_wave: 8, max_waves: 2, target_verified: 30,
                min_per_group: {institutional: 15, channel_partner: 5}}
 
-# ---------------- Phase 2: enrich, eligibility, score, rank ----------------
+# ---------------- Enrich, eligibility, score, rank ----------------
 ranking:
   enrich_top_n: 30            # enrichment batch size: best N (by preliminary score) get website/contact checks
   max_enrich_batches: 2       # more batches only if too few are eligible for a full top N
@@ -109,7 +108,7 @@ approach_roles:
 # Published business emails we keep: local part must be one of these, on the org's own domain.
 business_email_prefixes: [info, contact, contactus, enquiry, enquiries, inquiry, inquiries, query, queries, ir, investor, investors, investorrelations, investor.relations, investor_relations, investorcare, partnerships, partners, hello, office, corporate, fundraising, funds, fof, wealth, privatewealth, clientservice, clients, care, customercare, secretarial, cs, mail, general]
 
-# ---------------- Phase 3: message, channel, email ----------------
+# ---------------- Message, channel, email ----------------
 outreach:
   writer_model: gpt-6.2-astra   # Email Writer only (best writing, ~15 calls a run). Blank = OPENAI_MODEL_SMART
   followup_after_days: 5      # set 0 for a live demo
@@ -169,7 +168,7 @@ outreach:
       why: Third-party funds go through a formal product-approval committee; written material first.
       angle: A venture debt fund for eligible ultra-HNI clients; private placement; Rs 25 Cr minimum.
 
-# ---------------- Phase 4: AI voice agent (Vapi) ----------------
+# ---------------- AI voice agent (Vapi) ----------------
 voice:
   assistant_name: Arcadia IR Assistant      # the Vapi assistant is found/updated by this name
   model: gpt-5.6-sol                        # best Vapi-supported tier (terra sounded weak in practice calls); gpt-6.2-sol not on Vapi yet

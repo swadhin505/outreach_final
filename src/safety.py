@@ -37,7 +37,7 @@ def mask_names(text: str) -> str:
 
 
 # Person names are not masked on public web text (org names like "Azim Premji Foundation"
-# would break). Transcripts get name masking in Phase 4.
+# would break). Call transcripts get name masking (mask_names).
 
 
 # --- Organisation names, exclusions and opt-outs ---

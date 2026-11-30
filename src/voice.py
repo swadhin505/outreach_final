@@ -1,4 +1,4 @@
-"""Phase 4: AI voice agent on Vapi. One assistant, generated from config/fund.yaml + rules.yaml (voice section);
+"""AI voice agent on Vapi. One assistant, generated from config/fund.yaml + rules.yaml (voice section);
 per-investor context goes in as {{variables}} at call time. Every call needs human approval (same queue as emails).
   python -m src.voice sync                     # create/update the Vapi assistant from config
   python -m src.voice serve                    # call room: http://localhost:8765 (browser call with your mic)
