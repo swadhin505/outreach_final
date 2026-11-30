@@ -97,7 +97,8 @@ def assistant_config() -> dict:
         "model": {"provider": "openai", "model": V["model"], "temperature": V["temperature"], "maxTokens": V["max_tokens"],
                   "messages": [{"role": "system", "content": system_prompt()}], "tools": [{"type": "endCall"}]},
         "voice": V["voice"],
-        "transcriber": V["transcriber"],
+        "transcriber": V["transcriber"] | {"agentContext": " ".join(V["first_message"].split())},  # helps it expect the reply
+        "backgroundSpeechDenoisingPlan": {"smartDenoisingPlan": {"enabled": V["denoise"]}},
         "startSpeakingPlan": V["start_speaking_plan"],
         "stopSpeakingPlan": V["stop_speaking_plan"],
         "firstMessageInterruptionsEnabled": V["first_message_interruptible"],

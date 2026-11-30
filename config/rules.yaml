@@ -176,7 +176,20 @@ voice:
   temperature: 0.3
   max_tokens: 80                            # short turns: a long monologue loses the listener
   voice: {provider: vapi, voiceId: Naina, version: 2}   # Indian English; Neha was retired by Vapi. Alt: Sagar (male)
-  transcriber: {provider: cartesia, model: ink-2, language: en}   # chosen in the Vapi dashboard after practice calls (was deepgram nova-3 en-IN)
+  # Speech-to-text ("hearing"). AssemblyAI Universal-3.6 Pro: lowest error on Indian-accented English in published
+  # benchmarks (Nov 2026), English + Hindi code-switching, and key terms so fund words are heard right.
+  # If AssemblyAI fails mid-call, Vapi switches to Deepgram Nova-3 (Indian English). Was: cartesia ink-2.
+  transcriber:
+    provider: assembly-ai
+    speechModel: universal-3-6-pro
+    languageCodes: [en, hi]
+    mode: balanced                          # min_latency | balanced | max_accuracy
+    prompt: Phone call in Indian English with an investor about a venture debt fund. Amounts are in crore rupees.
+    keytermsPrompt: [Arcadia, Arcadia Credit Partners, venture debt, private credit, private placement, crore,
+                     AIF, Series A, Series C, term loan, cheque size, commitment, family office, wealth manager,
+                     NBFC, fund of funds, SaaS, fintech, partner meeting]
+    fallbackPlan: {transcribers: [{provider: deepgram, model: nova-3, language: en-IN}]}
+  denoise: true                             # Krisp background-voice and noise filtering before transcription
   start_speaking_plan: {smartEndpointingPlan: {provider: vapi}, waitSeconds: 0.4}  # smart end-of-turn detection; short pause before replying
   stop_speaking_plan: {numWords: 2, voiceSeconds: 0.3, backoffSeconds: 1.0}  # stop talking as soon as the person says ~2 words
   first_message_interruptible: true          # the person can cut in during the opening line
