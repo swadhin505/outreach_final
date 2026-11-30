@@ -347,7 +347,14 @@ vapi.on("message", (m) => {
 vapi.on("call-end", async () => {
   $("stop").disabled = true; $("status").textContent = "Call ended. Fetching transcript and analysing (about 20 s)...";
   const r = await fetch(`/ended/${CFG.msgId}?call=${callId}`, {method: "POST"});
-  $("result").hidden = false; $("result").textContent = await r.text(); $("status").textContent = "Tracker updated.";
+  let d; try { d = await r.json(); } catch (e) { d = {error: "could not read the result"}; }
+  const lines = d.error ? ["Could not analyse the call: " + d.error]
+    : d.result ? [d.result]
+    : ["Interest: " + d.interest, "Stage: " + String(d.stage).replace(/_/g, " "), "Next step: " + d.next_step, "",
+       d.summary, ...(d.issues && d.issues.length ? ["", "Check issues: " + d.issues.join("; ")] : [])];
+  $("result").hidden = false; $("result").textContent = lines.join("
+");
+  $("status").textContent = "Tracker updated. You can close this tab: the app has updated by itself.";
   if (CFG.practice) { const a = document.createElement("p");
     a.innerHTML = `<a href="/practice/${CFG.investorId}">Call again</a> &middot; <a href="/">all investors</a>`;
     $("result").after(a); }

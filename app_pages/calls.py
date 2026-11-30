@@ -43,7 +43,10 @@ with st.container(border=True):
             st.session_state.call_msg = cid
             st.rerun()
     elif c["status"] == "approved":
-        st.markdown("You play the investor. The AI opens by saying it is an AI and asking permission to continue.")
+        st.markdown("1. Click **Start browser call** (opens a new tab).  \n"
+                    "2. Click **Test microphone**: the green bar should move when you speak.  \n"
+                    "3. Click **Start call** and play the investor. The AI says it is an AI and asks permission first.  \n"
+                    "4. Click **End call**. This page updates by itself with the summary and transcript.")
         with st.container(horizontal=True):
             if url:
                 st.link_button("Start browser call", f"{url}/call/{cid}", type="primary", icon=":material/headset_mic:")
@@ -56,10 +59,17 @@ with st.container(border=True):
                         st.error(str(e)[:300], title="Could not place the call")
         if not url:
             st.error("Call room is off (see the sidebar): check the Vapi keys in .env.")
-        st.caption("The browser call opens in a new tab: Test microphone, Start call, talk, End call. "
-                   "The tracker updates itself when you hang up; then click Refresh here.")
-        if st.button("Refresh", icon=":material/refresh:"):
-            st.rerun()
+
+        @st.fragment(run_every=4)
+        def wait_for_call() -> None:
+            """Poll the database; when the call room has saved the result, redraw the page with it."""
+            row = tracker.connect().execute("SELECT status FROM messages WHERE id=?", (cid,)).fetchone()
+            if row["status"] != "approved":
+                st.session_state.call_msg = cid
+                st.rerun(scope="app")
+            st.caption(":material/hourglass_top: Waiting for the call to finish...")
+
+        wait_for_call()
     else:
         st.success(f"Call {status[c['status']]}. Interest: **{c['interest'] or '-'}** · Next step: {c['next_step'] or '-'}")
         if c["call_summary"]:
@@ -69,7 +79,8 @@ with st.container(border=True):
             st.rerun()
 
 st.subheader("Transcripts", icon=":material/description:")
-files = sorted((ROOT / "outputs" / f"run_{run_id}" / "calls").glob(f"call_{c['inv']}_*.txt"), reverse=True)
+files = sorted((ROOT / "outputs" / f"run_{run_id}" / "calls").glob(f"call_{c['inv']}_*.txt"),
+               key=lambda p: p.stat().st_mtime, reverse=True)  # newest call first
 if files:
     f = st.selectbox("Transcript", files, format_func=lambda p: p.stem)
     with st.container(height=380, border=True):

@@ -60,6 +60,11 @@ inv_id = st.selectbox("2 · Pick an investor", list(invs), key="out_pick",
                                             f"{where_now(invs[i])}")
 inv, m = invs[inv_id], msgs.get(inv_id, {})
 
+
+def next_investor() -> None:
+    ids = list(invs)
+    st.session_state.out_pick = ids[(ids.index(st.session_state.out_pick) + 1) % len(ids)]
+
 with st.container(border=True):
     st.subheader(f"{inv['rank']}. {inv['name']}")
     st.caption(f"{inv['investor_type']} · score {int(inv['score'] or 0)}/100 · "
@@ -122,7 +127,11 @@ def email_box(msg: dict, label: str) -> None:
                         st.stop()
                 st.rerun()
         elif msg["status"] == "draft":
-            if st.button("Approve follow-up", key=f"go{msg['id']}", type="primary", icon=":material/check:", disabled=not ready):
+            first_sent = m.get("first_email", {}).get("status") == "sent"
+            if not first_sent:
+                st.caption("You can approve the follow-up after Email 1 is sent.")
+            if st.button("Approve follow-up", key=f"go{msg['id']}", type="primary", icon=":material/check:",
+                         disabled=not (ready and first_sent)):
                 outreach.approve(conn, msg["id"], who)
                 st.session_state.flash = f"Follow-up approved. It can be sent {days} days after Email 1 if there is no reply."
                 st.rerun()
@@ -176,12 +185,14 @@ with st.container(border=True):
             call_box()
 
 sent_any = any(x["status"] == "sent" for k, x in m.items() if k != "call")
-if st.button("Rewrite both emails with AI", icon=":material/edit_note:", disabled=sent_any,
-             help="Replaces the unsent drafts with fresh ones. They need approval again."):
-    with st.spinner("Writing new drafts..."):
-        outreach.redraft(conn, inv_id)
-    st.session_state.flash = "New drafts written and checked."
-    st.rerun()
+with st.container(horizontal=True):
+    st.button("Next investor", on_click=next_investor, icon=":material/arrow_forward:", type="primary")
+    if st.button("Rewrite both emails with AI", icon=":material/edit_note:", disabled=sent_any,
+                 help="Replaces the unsent drafts with fresh ones. They need approval again."):
+        with st.spinner("Writing new drafts..."):
+            outreach.redraft(conn, inv_id)
+        st.session_state.flash = "New drafts written and checked."
+        st.rerun()
 
 with st.expander("They replied or asked to stop?", icon=":material/reply:"):
     with st.form("reply"):
