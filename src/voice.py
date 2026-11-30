@@ -240,6 +240,9 @@ def analyse_call(conn, call_id: str, investor_id: int, msg_id: int | None = None
     # A one-line refusal ("not interested", "don't call me") is NOT dropped: the opt-out rule handles it below.
     if len(said) <= 1 and not any(outreach._OPT_OUT.search(t) for t in said):
         tracker.log(conn, "call_dropped", f"call {call_id}; investor said {said!r}; tracker unchanged", investor_id)
+        conn.execute("UPDATE investors SET next_step='Call ended before any answers: call again', "
+                     "call_summary=? WHERE id=?", (f"Call ended early; investor said {said!r}.", investor_id))
+        conn.commit()
         return {"result": "call dropped early (no real conversation); tracker unchanged, call can be retried",
                 "issues": issues}
     masked = "\n".join(f"{r}: {mask_names(t) if r == 'Investor' else t}" for r, t in lines)  # mask before the LLM
