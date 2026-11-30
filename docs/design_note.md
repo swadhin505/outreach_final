@@ -36,7 +36,7 @@ A plain-English brief goes through five stages, each saved in SQLite and shown i
 | Planning | OpenAI `gpt-6.2-sol` | better judgement for search plans; ~3 calls per run |
 | Emails | OpenAI `gpt-6.2-astra` | most natural writing; only 15 calls per run (~$0.33), set in `rules.yaml` |
 | Voice LLM | `gpt-5.6-sol` on Vapi | best tier Vapi supports; Terra sounded weak in practice calls |
-| Voice stack | Vapi; AssemblyAI Universal-3.6 Pro STT (fund key terms, Krisp denoising, Deepgram Nova-3 en-IN fallback); voice Naina; smart endpointing | control from code; browser calls avoid Vapi's unreliable Indian phone routing |
+| Voice stack | Vapi, Cartesia ink-2 STT, voice Naina, smart endpointing | control from code; browser calls avoid Vapi's unreliable Indian phone routing |
 | Search | Tavily (search + extract) | built for agents; free tier |
 | Pages | httpx + trafilatura; rapidfuzz | independent link check; deterministic quote matching |
 | Store, UI | SQLite (WAL), Streamlit | one file with an audit log; native UI, no custom front end |

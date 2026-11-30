@@ -97,7 +97,7 @@ def assistant_config() -> dict:
         "model": {"provider": "openai", "model": V["model"], "temperature": V["temperature"], "maxTokens": V["max_tokens"],
                   "messages": [{"role": "system", "content": system_prompt()}], "tools": [{"type": "endCall"}]},
         "voice": V["voice"],
-        "transcriber": V["transcriber"] | {"agentContext": " ".join(V["first_message"].split())},  # helps it expect the reply
+        "transcriber": V["transcriber"],
         "backgroundSpeechDenoisingPlan": {"smartDenoisingPlan": {"enabled": V["denoise"]}},
         "startSpeakingPlan": V["start_speaking_plan"],
         "stopSpeakingPlan": V["stop_speaking_plan"],
@@ -312,31 +312,44 @@ _CALL_BODY = """<p><a href="/">&larr; all approved calls</a></p>
 <p class="muted">Speak: the green bar must move. If it doesn't, fix the Chrome / Windows microphone settings first.</p>
 <p><b>2. Call:</b> <button id="go">Start call</button><button id="stop" disabled>End call</button></p>
 <p id="status" class="muted">Ready.</p><div id="log"></div><pre id="result" hidden></pre>
-<script type="module">
-import * as mod from "https://cdn.jsdelivr.net/npm/@vapi-ai/web@3.1.0/+esm";
-const Vapi = (mod.default && mod.default.default) || mod.default;
-const CFG = __CFG__;
-const vapi = new Vapi(CFG.publicKey);
+<script>
+// Mic test: a plain script, so it works even if the voice library below fails to load.
 const $ = (id) => document.getElementById(id);
-let callId = null;
-$("go").onclick = async () => {
-  $("go").disabled = true; $("status").textContent = "Connecting...";
-  try { const call = await vapi.start(CFG.assistantId, {variableValues: CFG.vars}); callId = call && call.id; $("stop").disabled = false; }
-  catch (e) { $("status").textContent = "Could not start: " + e; $("go").disabled = false; }
-};
-$("stop").onclick = () => vapi.stop();
 $("mic").onclick = async () => {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({audio: true});
     $("micname").textContent = "Using: " + (stream.getAudioTracks()[0].label || "default microphone");
-    const ctx = new AudioContext(); const an = ctx.createAnalyser(); an.fftSize = 512;
+    const ctx = new AudioContext(); await ctx.resume(); const an = ctx.createAnalyser(); an.fftSize = 512;
     ctx.createMediaStreamSource(stream).connect(an); const buf = new Uint8Array(an.fftSize);
     const tick = () => { an.getByteTimeDomainData(buf); let peak = 0;
       for (const v of buf) peak = Math.max(peak, Math.abs(v - 128));
       $("bar").style.width = Math.min(100, peak * 1.6) + "%"; requestAnimationFrame(tick); };
     tick();
-  } catch (e) { $("micname").textContent = "Microphone blocked: " + e.name + ". Allow it in Chrome's site settings."; }
+  } catch (e) {
+    $("micname").textContent = "Microphone blocked (" + e.name + "). Click the lock icon in the address bar, " +
+      "allow Microphone, reload. Also check Windows Settings > Privacy > Microphone, and the input device.";
+  }
 };
+</script>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const CFG = __CFG__;
+let vapi = null, callId = null;
+try {
+  const mod = await import("https://cdn.jsdelivr.net/npm/@vapi-ai/web@3.1.0/+esm");
+  const Vapi = (mod.default && mod.default.default) || mod.default;
+  vapi = new Vapi(CFG.publicKey);
+} catch (e) {
+  $("status").textContent = "Could not load the voice library (" + e + "). Check the internet, turn off ad blockers, reload.";
+  $("go").disabled = true;
+}
+$("go").onclick = async () => {
+  $("go").disabled = true; $("status").textContent = "Connecting...";
+  try { const call = await vapi.start(CFG.assistantId, {variableValues: CFG.vars}); callId = call && call.id; $("stop").disabled = false; }
+  catch (e) { $("status").textContent = "Could not start: " + e; $("go").disabled = false; }
+};
+$("stop").onclick = () => vapi && vapi.stop();
+if (vapi) {
 vapi.on("call-start", () => { $("status").textContent = "Live: speak now."; });
 vapi.on("message", (m) => {
   if (m.type === "transcript" && m.transcriptType === "final") {
@@ -352,14 +365,14 @@ vapi.on("call-end", async () => {
     : d.result ? [d.result]
     : ["Interest: " + d.interest, "Stage: " + String(d.stage).replace(/_/g, " "), "Next step: " + d.next_step, "",
        d.summary, ...(d.issues && d.issues.length ? ["", "Check issues: " + d.issues.join("; ")] : [])];
-  $("result").hidden = false; $("result").textContent = lines.join("
-");
+  $("result").hidden = false; $("result").textContent = lines.join("\\n");
   $("status").textContent = "Tracker updated. You can close this tab: the app has updated by itself.";
   if (CFG.practice) { const a = document.createElement("p");
     a.innerHTML = `<a href="/practice/${CFG.investorId}">Call again</a> &middot; <a href="/">all investors</a>`;
     $("result").after(a); }
 });
 vapi.on("error", (e) => { $("status").textContent = "Error: " + JSON.stringify(e); });
+}
 </script>"""
 
 

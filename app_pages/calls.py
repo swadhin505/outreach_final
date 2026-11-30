@@ -67,9 +67,17 @@ with st.container(border=True):
             if row["status"] != "approved":
                 st.session_state.call_msg = cid
                 st.rerun(scope="app")
-            st.caption(":material/hourglass_top: Waiting for the call to finish...")
+            st.caption(":material/hourglass_top: Waiting for a finished call. Not started yet? Click Start browser call "
+                       "above. Call dropped or failed? Just start it again.")
 
         wait_for_call()
+        if st.button("Undo approval", icon=":material/undo:", help="Put this call back to 'waiting for approval'."):
+            conn.execute("UPDATE messages SET status='draft', approved_by=NULL, approved_at=NULL WHERE id=?", (cid,))
+            conn.execute("UPDATE investors SET stage='drafted' WHERE id=? AND stage='approved'", (c["inv"],))
+            conn.commit()
+            tracker.log(conn, "approval_undone", f"message {cid}", c["inv"])
+            st.session_state.call_msg = cid
+            st.rerun()
     else:
         st.success(f"Call {status[c['status']]}. Interest: **{c['interest'] or '-'}** · Next step: {c['next_step'] or '-'}")
         if c["call_summary"]:
