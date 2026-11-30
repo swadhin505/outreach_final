@@ -301,8 +301,8 @@ def phone_call_and_track(msg_id: int, number: str) -> str:
 # ---------------- 5. Call room: tiny local web server for browser calls ----------------
 _PAGE = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arcadia call room</title><style>
-body{font-family:system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#1d2430;background:#f7f8fa}
-button{font-size:16px;padding:10px 18px;border-radius:8px;border:0;background:#1f5fbf;color:#fff;cursor:pointer;margin-right:8px}
+body{font-family:system-ui,sans-serif;font-size:20px;line-height:1.5;max-width:860px;margin:24px auto;padding:0 16px;color:#1d2430;background:#f7f8fa}
+button{font-size:20px;padding:12px 22px;border-radius:8px;border:0;background:#1f5fbf;color:#fff;cursor:pointer;margin-right:8px}
 button:disabled{background:#9aa6b8;cursor:default} .muted{color:#5b6576} #log div{margin:6px 0}
 .AI{color:#1f5fbf} .Investor{color:#2d6a3e} pre{white-space:pre-wrap;background:#fff;padding:12px;border-radius:8px}
 a{color:#1f5fbf}</style></head><body>__BODY__</body></html>"""

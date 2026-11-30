@@ -14,9 +14,9 @@ baseRadius = "8px"
 buttonRadius = "8px"
 font = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
 codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
-codeFontSize = "0.85rem"
-baseFontSize = 14
-headingFontSizes = ["30px", "24px", "20px", "17px", "15px", "14px"]
+codeFontSize = "1rem"
+baseFontSize = 18
+headingFontSizes = ["38px", "30px", "24px", "20px", "18px", "18px"]
 headingFontWeights = [600, 600, 600, 600, 600, 600]
 linkUnderline = false
 chartCategoricalColors = ["#1E3A5F", "#3B82F6", "#94A3B8", "#22C55E", "#F59E0B", "#EF4444"]

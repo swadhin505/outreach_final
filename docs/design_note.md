@@ -44,6 +44,8 @@ A plain-English brief goes through five stages, each saved in SQLite and shown i
 Plain Python with no agent framework: the flow is fixed, so explicit code is easier to explain and change.
 
 ## Cost of reaching one investor
-Measured on the final run (default brief, 157 pages, 15 ranked): LLM **$0.239**, search **88 Tavily credits ≈ $0.66**,
-so about **$0.08 per investor** to find, verify, rank and draft. Add one AI first call (**~$0.05** on Vapi) and email
-(free), and the total is **≈ $0.13 per investor reached**. A full run takes about 7 minutes; a "fast" run on a new brief about 5–6 minutes.
+Measured on the final run (default brief, 157 pages, 15 ranked): LLM **≈ $0.45** (incl. emails on gpt-6.2-astra),
+search **88 Tavily credits ≈ $0.66**, so about **$0.08 per investor** to find, verify, rank and draft. Email is free.
+An AI first call costs **≈ $0.075 per minute** on Vapi (measured over 14 practice calls: platform $0.049, STT $0.013,
+LLM $0.008, voice $0.007), so a 3–5 minute call is **$0.22–0.37**. Total: **≈ $0.08 per investor by email,
+≈ $0.38 with a 4-minute call**. A full run takes about 7 minutes; a "fast" run on a new brief about 5–6 minutes.
